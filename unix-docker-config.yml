@@ -1,0 +1,63 @@
+receivers:
+  hostmetrics:
+    collection_interval: 30s
+    root_path: /hostfs
+    scrapers:
+      cpu:
+        metrics:
+          system.cpu.utilization:
+            enabled: true
+          system.cpu.time:
+            enabled: true
+      memory:
+        metrics:
+          system.memory.usage:
+            enabled: true
+          system.memory.utilization:
+            enabled: true
+      load:
+      disk:
+      filesystem:
+        metrics:
+          system.filesystem.usage:
+            enabled: true
+          system.filesystem.utilization:
+            enabled: true
+      network:
+      paging:
+      processes:
+#      process:
+
+processors:
+  batch:
+    timeout: 60s
+    send_batch_size: 8192
+    send_batch_max_size: 16384
+  resourcedetection/system:
+    detectors: [ system ]
+    override: false
+
+exporters:
+  otlp_grpc:
+    endpoint: "localhost:4317"
+    tls:
+      insecure: true
+#  otlp_http:
+#    endpoint: "localhost:4318"
+#    tls:
+#      insecure: true
+
+service:
+  pipelines:
+    metrics:
+      receivers: [ hostmetrics ]
+      processors: [ batch, resourcedetection/system ]
+      exporters: [ otlp_grpc ]
+#  telemetry:
+#    metrics:
+#      readers:
+#        - pull:
+#            exporter:
+#              prometheus:
+#                host: "0.0.0.0"
+#                port: 8888
